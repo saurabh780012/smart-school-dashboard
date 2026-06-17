@@ -1,0 +1,681 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF6EC; --paper-2:#F3ECDC; --ink:#2B2620; --ink-soft:#73695A;
+    --chalk:#1F3B2C; --chalk-2:#284A36;
+    --marigold:#E8862B; --marigold-soft:#FBE3C5;
+    --sky:#3E7CB1; --sky-soft:#DCEAF4;
+    --rose:#C2484B; --rose-soft:#F6DEDD;
+    --leaf:#3F7D52; --leaf-soft:#DCEDE0;
+    --line:#E3DACA; --radius:14px; --shadow:0 2px 14px rgba(31,59,43,0.09);
+  }
+  *{box-sizing:border-box;}
+  html,body{background:transparent;margin:0;padding:0;}
+  #root{font-family:'Inter',sans-serif;color:var(--ink);min-height:100vh;background:var(--paper);}
+  .shell{display:flex;min-height:100vh;}
+  .sidebar{width:230px;flex-shrink:0;background:var(--chalk);color:#F3ECDC;display:flex;flex-direction:column;padding:18px 14px;gap:14px;}
+  .brand{display:flex;flex-direction:column;gap:2px;padding:4px 6px 14px;border-bottom:1px dashed rgba(243,236,220,0.25);}
+  .brand .logo{font-family:'Fraunces',serif;font-size:20px;font-weight:600;letter-spacing:0.2px;}
+  .brand .tag{font-size:11.5px;color:#C9CDBE;font-family:'IBM Plex Mono',monospace;}
+  .roletabs{display:flex;gap:6px;background:rgba(0,0,0,0.18);padding:4px;border-radius:10px;}
+  .roletab{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:#D9DDC9;}
+  .roletab.active{background:var(--marigold);color:#1F3B2C;}
+  .nav{display:flex;flex-direction:column;gap:3px;margin-top:4px;}
+  .navitem{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:500;color:#E7E9DC;border-left:3px solid transparent;}
+  .navitem:hover{background:rgba(255,255,255,0.06);}
+  .navitem.active{background:rgba(232,134,43,0.16);border-left-color:var(--marigold);color:#fff;}
+  .navicon{width:18px;text-align:center;}
+  .sidefoot{margin-top:auto;padding-top:10px;border-top:1px dashed rgba(243,236,220,0.25);}
+  .linkbtn{background:none;border:none;color:#D9DDC9;font-size:12.5px;cursor:pointer;padding:6px;font-family:inherit;}
+  .linkbtn:hover{color:#fff;}
+  .main{flex:1;min-width:0;padding:26px 32px 50px;}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:14px;flex-wrap:wrap;}
+  .topbar h1{font-family:'Fraunces',serif;font-size:25px;margin:0 0 3px;font-weight:600;}
+  .topbar p{margin:0;color:var(--ink-soft);font-size:13.5px;}
+  .stamp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:2px dashed var(--marigold);color:var(--marigold);transform:rotate(-7deg);font-family:'IBM Plex Mono',monospace;text-align:center;line-height:1.1;flex-shrink:0;background:var(--marigold-soft);}
+  .stamp .d1{font-size:15px;font-weight:700;}
+  .stamp .d2{font-size:9px;letter-spacing:0.5px;}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;font-family:'IBM Plex Mono',monospace;letter-spacing:0.3px;}
+  .badge.present,.badge.paid,.badge.gradeA{background:var(--leaf-soft);color:var(--leaf);}
+  .badge.absent,.badge.due,.badge.gradeD{background:var(--rose-soft);color:var(--rose);}
+  .badge.partial,.badge.gradeC{background:var(--marigold-soft);color:#A35D14;}
+  .badge.gradeB{background:var(--sky-soft);color:var(--sky);}
+  .badge.neutral{background:#EEE8D9;color:var(--ink-soft);}
+  .grid{display:grid;gap:16px;}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr);}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:900px){.grid.cols-3,.grid.cols-2{grid-template-columns:1fr;}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);}
+  .card h3{margin:0 0 12px;font-family:'Fraunces',serif;font-size:16px;font-weight:600;padding-bottom:8px;border-bottom:1px dashed var(--line);}
+  .statnum{font-family:'IBM Plex Mono',monospace;font-size:30px;font-weight:600;color:var(--chalk);}
+  .statlabel{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th{text-align:left;color:var(--ink-soft);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:0.4px;padding:6px 8px;border-bottom:1px solid var(--line);}
+  td{padding:9px 8px;border-bottom:1px solid var(--line);}
+  tr:last-child td{border-bottom:none;}
+  .formrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+  label{display:block;font-size:11.5px;color:var(--ink-soft);margin-bottom:4px;font-weight:600;}
+  input,select,textarea{font-family:'Inter',sans-serif;font-size:13.5px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2);color:var(--ink);outline:none;}
+  input:focus,select:focus,textarea:focus{border-color:var(--marigold);}
+  textarea{width:100%;min-height:90px;resize:vertical;}
+  .field{display:flex;flex-direction:column;}
+  button.btn{font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:8px;border:none;cursor:pointer;background:var(--marigold);color:#fff;}
+  button.btn:hover{background:#D6761C;}
+  button.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);}
+  button.btn.danger{background:var(--rose-soft);color:var(--rose);}
+  button.btn.small{padding:5px 10px;font-size:12px;}
+  .toggle{display:flex;gap:6px;}
+  .toggle button{flex:1;padding:7px 0;border-radius:7px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:12.5px;cursor:pointer;}
+  .toggle button.p-on{background:var(--leaf);color:#fff;border-color:var(--leaf);}
+  .toggle button.a-on{background:var(--rose);color:#fff;border-color:var(--rose);}
+  .searchlist{border:1px solid var(--line);border-radius:10px;max-height:260px;overflow-y:auto;background:#fff;}
+  .searchitem{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px;}
+  .searchitem:last-child{border-bottom:none;}
+  .searchitem:hover{background:var(--paper-2);}
+  .searchitem .sub{color:var(--ink-soft);font-size:12px;}
+  .empty{color:var(--ink-soft);font-size:13.5px;font-style:italic;padding:10px 2px;}
+  .progress{height:8px;border-radius:5px;background:var(--paper-2);overflow:hidden;margin-top:8px;}
+  .progress > div{height:100%;background:var(--leaf);}
+  .flash{font-size:12.5px;color:var(--leaf);font-weight:600;margin-left:10px;}
+  .noticeitem{padding:12px 0;border-bottom:1px dashed var(--line);}
+  .noticeitem:last-child{border-bottom:none;}
+  .noticeitem .meta{font-size:11.5px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;margin-top:3px;}
+  .childbar{display:flex;align-items:center;justify-content:space-between;background:var(--chalk);color:#fff;padding:14px 18px;border-radius:var(--radius);margin-bottom:16px;}
+  .childbar .name{font-family:'Fraunces',serif;font-size:18px;font-weight:600;}
+  .childbar .sub{font-size:12.5px;color:#C9CDBE;}
+  .passgate{max-width:320px;margin:60px auto;text-align:center;}
+  @media(max-width:760px){
+    .shell{flex-direction:column;}
+    .sidebar{width:100%;flex-direction:row;align-items:center;overflow-x:auto;}
+    .brand,.sidefoot{display:none;}
+    .nav{flex-direction:row;}
+    .main{padding:18px;}
+  }
+</style>
+<div id="root"></div>
+<script>
+(function(){
+  var CLASSES = ['LKG','UKG','1','2','3','4','5','6','7','8','9','10','11','12'];
+  var SCHOOL_NAME = 'Vidya Bharati School';
+
+  var S = {
+    role: null,
+    staffAuthed: false,
+    staffTab: 'overview',
+    students: [],
+    notices: [],
+    flash: '',
+    attCls: 'LKG', attSec: 'A', attDate: todayISO(), attDraft: {},
+    hwCls: 'LKG', hwSec: 'A', hwDate: todayISO(), hwDraft: '',
+    marksClsFilter: '', marksStudentId: '', marksCache: [],
+    feesStudentId: '', feesCache: {total:0, paid:0},
+    parentQuery: '', parentSelectedId: '',
+    parentAtt: {}, parentHw: '', parentMarks: [], parentFees: {total:0,paid:0}
+  };
+
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  function fmtDate(iso){
+    if(!iso) return '';
+    var d = new Date(iso+'T00:00:00');
+    var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+  }
+  function uid(p){ return (p||'id')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7); }
+  function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  async function sGet(key){
+    try{ var r = await window.storage.get(key, true); return r ? r.value : null; }
+    catch(e){ return null; }
+  }
+  async function sSet(key, value){
+    try{ await window.storage.set(key, value, true); return true; }
+    catch(e){ console.error('storage set failed', e); return false; }
+  }
+
+  async function loadStudents(){
+    var v = await sGet('students');
+    S.students = v ? JSON.parse(v) : [];
+  }
+  async function saveStudents(){ await sSet('students', JSON.stringify(S.students)); }
+
+  async function loadNotices(){
+    var v = await sGet('notices');
+    S.notices = v ? JSON.parse(v) : [];
+  }
+  async function saveNotices(){ await sSet('notices', JSON.stringify(S.notices)); }
+
+  function attKey(cls,sec){ return 'attendance:'+cls+'-'+sec; }
+  async function getAttendance(cls,sec){
+    var v = await sGet(attKey(cls,sec));
+    return v ? JSON.parse(v) : {};
+  }
+  async function saveAttendanceDay(cls,sec,date,dayObj){
+    var all = await getAttendance(cls,sec);
+    all[date] = dayObj;
+    await sSet(attKey(cls,sec), JSON.stringify(all));
+  }
+
+  function hwKey(cls,sec){ return 'homework:'+cls+'-'+sec; }
+  async function getHomeworkAll(cls,sec){
+    var v = await sGet(hwKey(cls,sec));
+    return v ? JSON.parse(v) : {};
+  }
+  async function saveHomeworkDay(cls,sec,date,text){
+    var all = await getHomeworkAll(cls,sec);
+    all[date] = text;
+    await sSet(hwKey(cls,sec), JSON.stringify(all));
+  }
+
+  function marksKey(id){ return 'marks:'+id; }
+  async function getMarks(id){
+    var v = await sGet(marksKey(id));
+    return v ? JSON.parse(v) : [];
+  }
+  async function saveMarks(id, arr){ await sSet(marksKey(id), JSON.stringify(arr)); }
+
+  function feesKey(id){ return 'fees:'+id; }
+  async function getFees(id){
+    var v = await sGet(feesKey(id));
+    return v ? JSON.parse(v) : {total:0, paid:0};
+  }
+  async function saveFees(id, obj){ await sSet(feesKey(id), JSON.stringify(obj)); }
+
+  function studentsOf(cls,sec){
+    return S.students.filter(function(s){ return s.cls===cls && s.section===sec; });
+  }
+  function gradeFor(pct){
+    if(pct>=90) return {l:'A+', cls:'gradeA'};
+    if(pct>=75) return {l:'A', cls:'gradeA'};
+    if(pct>=60) return {l:'B', cls:'gradeB'};
+    if(pct>=40) return {l:'C', cls:'gradeC'};
+    return {l:'D', cls:'gradeD'};
+  }
+  function attendancePct(attAll, studentId){
+    var keys = Object.keys(attAll);
+    var total=0, present=0;
+    keys.forEach(function(k){
+      var day = attAll[k];
+      if(day && day[studentId]){
+        total++;
+        if(day[studentId]==='P') present++;
+      }
+    });
+    return {total:total, present:present, pct: total? Math.round(present/total*100): null};
+  }
+
+  function classOptions(selected){
+    return CLASSES.map(function(c){ return '<option value="'+c+'"'+(c===selected?' selected':'')+'>'+(c==='LKG'||c==='UKG'?c:'Class '+c)+'</option>'; }).join('');
+  }
+
+  // ---------- RENDER ----------
+  var root = document.getElementById('root');
+
+  async function render(){
+    var html = '';
+    if(!S.role){
+      html = renderGate();
+    } else {
+      html = '<div class="shell">' + renderSidebar() + '<div class="main">' + await renderMain() + '</div></div>';
+    }
+    root.innerHTML = html;
+  }
+
+  function renderGate(){
+    return '<div class="passgate" style="padding-top:40px;">'+
+      '<div class="stamp" style="margin:0 auto 18px;"><div class="d1">'+new Date().getDate()+'</div><div class="d2">'+new Date().toLocaleString('en-US',{month:'short'}).toUpperCase()+' '+new Date().getFullYear()+'</div></div>'+
+      '<h1 style="font-family:Fraunces,serif;margin:0 0 4px;">'+esc(SCHOOL_NAME)+'</h1>'+
+      '<p style="color:var(--ink-soft);font-size:13.5px;margin:0 0 26px;">LKG &ndash; Class 12 &middot; Academic Year 2026</p>'+
+      '<div style="display:flex;gap:12px;justify-content:center;">'+
+        '<button class="btn" data-action="chooseRole" data-role="staff">Staff sign in</button>'+
+        '<button class="btn ghost" data-action="chooseRole" data-role="parent">Parent view</button>'+
+      '</div>'+
+    '</div>';
+  }
+
+  function navItem(key, icon, label){
+    return '<div class="navitem'+(S.staffTab===key?' active':'')+'" data-action="setStaffTab" data-tab="'+key+'"><span class="navicon">'+icon+'</span>'+label+'</div>';
+  }
+
+  function renderSidebar(){
+    var out = '<div class="sidebar">';
+    out += '<div class="brand"><div class="logo">'+esc(SCHOOL_NAME)+'</div><div class="tag">LKG&ndash;12 &middot; AY 2026</div></div>';
+    out += '<div class="roletabs">'+
+      '<div class="roletab'+(S.role==='staff'?' active':'')+'" data-action="chooseRole" data-role="staff">Staff</div>'+
+      '<div class="roletab'+(S.role==='parent'?' active':'')+'" data-action="chooseRole" data-role="parent">Parent</div>'+
+    '</div>';
+    if(S.role==='staff' && S.staffAuthed){
+      out += '<div class="nav">'+
+        navItem('overview','&#9737;','Overview') +
+        navItem('students','&#128100;','Students') +
+        navItem('attendance','&#10003;','Attendance') +
+        navItem('homework','&#128221;','Homework') +
+        navItem('marks','&#127891;','Marks &amp; Exams') +
+        navItem('fees','&#8377;','Fees') +
+        navItem('notices','&#128276;','Notices') +
+      '</div>';
+      out += '<div class="sidefoot"><button class="linkbtn" data-action="staffLogout">&larr; Log out of Staff</button></div>';
+    }
+    out += '</div>';
+    return out;
+  }
+
+  async function renderMain(){
+    if(S.role==='staff' && !S.staffAuthed){
+      return renderStaffGate();
+    }
+    if(S.role==='staff'){
+      var fn = {
+        overview: renderOverview,
+        students: renderStudents,
+        attendance: renderAttendance,
+        homework: renderHomework,
+        marks: renderMarks,
+        fees: renderFees,
+        notices: renderNotices
+      }[S.staffTab] || renderOverview;
+      return await fn();
+    }
+    if(S.role==='parent'){
+      return await renderParent();
+    }
+    return '';
+  }
+
+  function topbar(title, sub){
+    var d = new Date();
+    return '<div class="topbar"><div><h1>'+title+'</h1><p>'+sub+'</p></div>'+
+      '<div class="stamp"><div class="d1">'+d.getDate()+'</div><div class="d2">'+d.toLocaleString('en-US',{month:'short'}).toUpperCase()+' '+d.getFullYear()+'</div></div></div>';
+  }
+
+  function renderStaffGate(){
+    return '<div class="passgate">'+
+      '<h2 style="font-family:Fraunces,serif;">Staff sign in</h2>'+
+      '<p style="font-size:13px;color:var(--ink-soft);">Demo PIN: <b>1234</b> &mdash; not a real authentication system.</p>'+
+      '<form data-form="staffAuth" style="display:flex;gap:8px;justify-content:center;margin-top:14px;">'+
+        '<input type="password" name="pin" placeholder="Enter PIN" style="width:140px;text-align:center;">'+
+        '<button class="btn" type="submit">Enter</button>'+
+      '</form>'+
+      (S.flash?'<p class="flash" style="color:var(--rose);margin-top:10px;">'+esc(S.flash)+'</p>':'')+
+    '</div>';
+  }
+
+  async function renderOverview(){
+    var distinctClasses = {};
+    S.students.forEach(function(s){ distinctClasses[s.cls]=true; });
+    var perClass = {};
+    S.students.forEach(function(s){ perClass[s.cls]=(perClass[s.cls]||0)+1; });
+    var rows = CLASSES.filter(function(c){return perClass[c];}).map(function(c){
+      return '<tr><td>'+(c==='LKG'||c==='UKG'?c:'Class '+c)+'</td><td>'+perClass[c]+'</td></tr>';
+    }).join('');
+    var out = topbar('Overview', 'Snapshot of the whole school, today.');
+    out += '<div class="grid cols-3">'+
+      '<div class="card"><div class="statnum">'+S.students.length+'</div><div class="statlabel">Total students enrolled</div></div>'+
+      '<div class="card"><div class="statnum">'+Object.keys(distinctClasses).length+'</div><div class="statlabel">Classes with students</div></div>'+
+      '<div class="card"><div class="statnum">'+S.notices.length+'</div><div class="statlabel">Notices posted</div></div>'+
+    '</div>';
+    out += '<div class="card" style="margin-top:16px;"><h3>Students per class</h3>'+
+      (rows? '<table><tr><th>Class</th><th>Students</th></tr>'+rows+'</table>' : '<div class="empty">No students added yet. Go to the Students tab to add your first one.</div>')+
+    '</div>';
+    out += '<div class="card" style="margin-top:16px;"><h3>Recent notices</h3>'+renderNoticeList(S.notices.slice(0,4))+'</div>';
+    return out;
+  }
+
+  function renderStudents(){
+    var rows = S.students.slice().sort(function(a,b){
+      var ca=CLASSES.indexOf(a.cls), cb=CLASSES.indexOf(b.cls);
+      return ca-cb || a.section.localeCompare(b.section) || (a.rollNo||'').localeCompare(b.rollNo||'',undefined,{numeric:true});
+    }).map(function(s){
+      return '<tr><td>'+esc(s.name)+'</td><td>'+(s.cls==='LKG'||s.cls==='UKG'?s.cls:'Class '+s.cls)+'-'+esc(s.section)+'</td><td>'+esc(s.rollNo)+'</td>'+
+      '<td>'+esc(s.parentName)+'<br><span style="color:var(--ink-soft);font-size:12px;">'+esc(s.parentPhone)+'</span></td>'+
+      '<td><button class="btn danger small" data-action="deleteStudent" data-id="'+s.id+'">Remove</button></td></tr>';
+    }).join('');
+    var out = topbar('Students', 'Add and manage the school directory, LKG to Class 12.');
+    out += '<div class="card"><h3>Add a student</h3>'+
+      '<form data-form="addStudent">'+
+      '<div class="formrow">'+
+        '<div class="field"><label>Full name</label><input name="name" required placeholder="e.g. Ananya Sharma"></div>'+
+        '<div class="field"><label>Class</label><select name="cls">'+classOptions('LKG')+'</select></div>'+
+        '<div class="field"><label>Section</label><input name="section" value="A" style="width:60px;"></div>'+
+        '<div class="field"><label>Roll no.</label><input name="rollNo" style="width:90px;" placeholder="01"></div>'+
+      '</div>'+
+      '<div class="formrow">'+
+        '<div class="field"><label>Date of birth</label><input type="date" name="dob"></div>'+
+        '<div class="field"><label>Parent / guardian name</label><input name="parentName" placeholder="e.g. Rohit Sharma"></div>'+
+        '<div class="field"><label>Parent phone</label><input name="parentPhone" placeholder="98xxxxxxxx"></div>'+
+      '</div>'+
+      '<button class="btn" type="submit">Add student</button>'+
+      '</form></div>';
+    out += '<div class="card" style="margin-top:16px;"><h3>Directory ('+S.students.length+')</h3>'+
+      (rows? '<table><tr><th>Name</th><th>Class</th><th>Roll</th><th>Parent contact</th><th></th></tr>'+rows+'</table>' : '<div class="empty">No students yet.</div>')+
+    '</div>';
+    return out;
+  }
+
+  async function renderAttendance(){
+    var list = studentsOf(S.attCls, S.attSec);
+    var saved = await getAttendance(S.attCls, S.attSec);
+    var dayData = saved[S.attDate] || {};
+    list.forEach(function(s){ if(!(s.id in S.attDraft)) S.attDraft[s.id] = dayData[s.id] || null; });
+    var out = topbar('Attendance', 'Mark today\u2019s attendance \u2014 parents see this instantly.');
+    out += '<div class="card">'+
+      '<div class="formrow">'+
+        '<div class="field"><label>Class</label><select data-bind="attCls">'+classOptions(S.attCls)+'</select></div>'+
+        '<div class="field"><label>Section</label><input data-bind="attSec" value="'+esc(S.attSec)+'" style="width:70px;"></div>'+
+        '<div class="field"><label>Date</label><input type="date" data-bind="attDate" value="'+S.attDate+'"></div>'+
+      '</div>';
+    if(!list.length){
+      out += '<div class="empty">No students found in '+(S.attCls)+'-'+esc(S.attSec)+'. Add students first, or check the class/section.</div>';
+    } else {
+      out += '<table><tr><th>Roll</th><th>Name</th><th style="width:160px;">Status</th></tr>'+
+        list.map(function(s){
+          var st = S.attDraft[s.id];
+          return '<tr><td>'+esc(s.rollNo)+'</td><td>'+esc(s.name)+'</td><td>'+
+            '<div class="toggle">'+
+            '<button class="'+(st==='P'?'p-on':'')+'" data-action="markAtt" data-id="'+s.id+'" data-val="P">Present</button>'+
+            '<button class="'+(st==='A'?'a-on':'')+'" data-action="markAtt" data-id="'+s.id+'" data-val="A">Absent</button>'+
+            '</div></td></tr>';
+        }).join('') + '</table>';
+      out += '<div style="margin-top:14px;"><button class="btn" data-action="saveAttendance">Save attendance for '+fmtDate(S.attDate)+'</button>'+
+        (S.flash?'<span class="flash">'+esc(S.flash)+'</span>':'')+'</div>';
+    }
+    out += '</div>';
+    return out;
+  }
+
+  async function renderHomework(){
+    var all = await getHomeworkAll(S.hwCls, S.hwSec);
+    if(S.hwDraft===null || S.hwDraft===undefined) S.hwDraft = all[S.hwDate] || '';
+    var out = topbar('Homework & Classwork', 'Post what was covered today \u2014 shows up live for parents.');
+    out += '<div class="card">'+
+      '<div class="formrow">'+
+        '<div class="field"><label>Class</label><select data-bind="hwCls">'+classOptions(S.hwCls)+'</select></div>'+
+        '<div class="field"><label>Section</label><input data-bind="hwSec" value="'+esc(S.hwSec)+'" style="width:70px;"></div>'+
+        '<div class="field"><label>Date</label><input type="date" data-bind="hwDate" value="'+S.hwDate+'"></div>'+
+      '</div>'+
+      '<div class="field"><label>Homework / classwork notes for '+fmtDate(S.hwDate)+'</label>'+
+      '<textarea id="hwText" placeholder="e.g. Maths: Worksheet 4, Q1-10. English: Read Ch. 5 and write 5 sentences.">'+esc(S.hwDraft)+'</textarea></div>'+
+      '<div style="margin-top:10px;"><button class="btn" data-action="saveHomework">Save for '+(S.hwCls)+'-'+esc(S.hwSec)+'</button>'+
+      (S.flash?'<span class="flash">'+esc(S.flash)+'</span>':'')+'</div>'+
+    '</div>';
+    return out;
+  }
+
+  async function renderMarks(){
+    var filtered = S.marksClsFilter ? S.students.filter(function(s){return s.cls===S.marksClsFilter;}) : S.students;
+    var out = topbar('Marks & Exams', 'Record exam results \u2014 parents see grades the moment they\u2019re saved.');
+    out += '<div class="card"><div class="formrow">'+
+      '<div class="field"><label>Filter by class</label><select data-bind="marksClsFilter"><option value="">All classes</option>'+classOptions(S.marksClsFilter)+'</select></div>'+
+      '<div class="field"><label>Student</label><select data-bind="marksStudentId" style="min-width:220px;">'+
+        '<option value="">Select student</option>'+
+        filtered.map(function(s){ return '<option value="'+s.id+'"'+(s.id===S.marksStudentId?' selected':'')+'>'+esc(s.name)+' \u00b7 '+s.cls+'-'+esc(s.section)+'</option>'; }).join('')+
+      '</select></div>'+
+    '</div>';
+    if(!S.marksStudentId){
+      out += '<div class="empty">Pick a student to add or view exam records.</div></div>';
+      return out;
+    }
+    var rows = S.marksCache.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).map(function(m){
+      var pct = m.max? Math.round(m.marks/m.max*100) : 0;
+      var g = gradeFor(pct);
+      return '<tr><td>'+esc(m.exam)+'</td><td>'+esc(m.subject)+'</td><td>'+m.marks+' / '+m.max+'</td><td>'+pct+'%</td>'+
+        '<td><span class="badge '+g.cls+'">'+g.l+'</span></td><td>'+fmtDate(m.date)+'</td>'+
+        '<td><button class="btn danger small" data-action="deleteMark" data-id="'+m.id+'">Delete</button></td></tr>';
+    }).join('');
+    out += '<h3 style="margin-top:18px;">Add an exam record</h3>'+
+      '<form data-form="addMark">'+
+      '<div class="formrow">'+
+        '<div class="field"><label>Exam name</label><input name="exam" required placeholder="e.g. Term 1 Unit Test"></div>'+
+        '<div class="field"><label>Subject</label><input name="subject" required placeholder="e.g. Mathematics"></div>'+
+        '<div class="field"><label>Marks obtained</label><input type="number" name="marks" required style="width:90px;"></div>'+
+        '<div class="field"><label>Out of</label><input type="number" name="max" required value="100" style="width:90px;"></div>'+
+        '<div class="field"><label>Date</label><input type="date" name="date" value="'+todayISO()+'"></div>'+
+      '</div>'+
+      '<button class="btn" type="submit">Add record</button>'+
+      '</form>';
+    out += '<div style="margin-top:16px;">'+(rows? '<table><tr><th>Exam</th><th>Subject</th><th>Marks</th><th>%</th><th>Grade</th><th>Date</th><th></th></tr>'+rows+'</table>' : '<div class="empty">No exam records yet for this student.</div>')+'</div>';
+    out += '</div>';
+    return out;
+  }
+
+  async function renderFees(){
+    var out = topbar('Fees', 'Track dues \u2014 parents always see the latest status.');
+    out += '<div class="card"><div class="formrow">'+
+      '<div class="field"><label>Student</label><select data-bind="feesStudentId" style="min-width:240px;">'+
+        '<option value="">Select student</option>'+
+        S.students.map(function(s){ return '<option value="'+s.id+'"'+(s.id===S.feesStudentId?' selected':'')+'>'+esc(s.name)+' \u00b7 '+s.cls+'-'+esc(s.section)+'</option>'; }).join('')+
+      '</select></div></div>';
+    if(!S.feesStudentId){
+      out += '<div class="empty">Pick a student to view or update fee status.</div></div>';
+      return out;
+    }
+    var f = S.feesCache;
+    var due = (f.total||0)-(f.paid||0);
+    out += '<form data-form="saveFees"><div class="formrow">'+
+      '<div class="field"><label>Total fee (\u20b9 / year)</label><input type="number" name="total" value="'+(f.total||0)+'" style="width:140px;"></div>'+
+      '<div class="field"><label>Paid so far (\u20b9)</label><input type="number" name="paid" value="'+(f.paid||0)+'" style="width:140px;"></div>'+
+    '</div><button class="btn" type="submit">Save fee status</button>'+
+    (S.flash?'<span class="flash">'+esc(S.flash)+'</span>':'')+'</form>';
+    out += '<div style="margin-top:16px;">Due: <b>\u20b9'+due+'</b> &mdash; '+
+      '<span class="badge '+(due<=0?'paid':(f.paid>0?'partial':'due'))+'">'+(due<=0?'PAID':(f.paid>0?'PARTIAL':'DUE'))+'</span>'+
+      '<div class="progress"><div style="width:'+(f.total? Math.min(100, Math.round(f.paid/f.total*100)) : 0)+'%;"></div></div>'+
+    '</div>';
+    out += '</div>';
+    return out;
+  }
+
+  function renderNoticeList(arr){
+    if(!arr.length) return '<div class="empty">No notices yet.</div>';
+    return arr.map(function(n){
+      return '<div class="noticeitem"><b>'+esc(n.title)+'</b>'+
+        (S.role==='staff'?' <button class="btn danger small" style="margin-left:8px;" data-action="deleteNotice" data-id="'+n.id+'">Delete</button>':'')+
+        '<div>'+esc(n.message)+'</div>'+
+        '<div class="meta">'+fmtDate(n.date)+' &middot; '+(n.audience==='All'?'All classes':('Class '+n.audience))+'</div></div>';
+    }).join('');
+  }
+
+  function renderNotices(){
+    var sorted = S.notices.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+    var out = topbar('Notices', 'Post an update \u2014 it appears instantly in every parent\u2019s app.');
+    out += '<div class="card"><h3>New notice</h3><form data-form="addNotice">'+
+      '<div class="formrow">'+
+        '<div class="field" style="flex:1;min-width:220px;"><label>Title</label><input name="title" required placeholder="e.g. School closed for Diwali"></div>'+
+        '<div class="field"><label>Audience</label><select name="audience"><option value="All">All classes</option>'+classOptions('')+'</select></div>'+
+      '</div>'+
+      '<div class="field"><label>Message</label><textarea name="message" required placeholder="Details for parents..."></textarea></div>'+
+      '<button class="btn" type="submit" style="margin-top:8px;">Post notice</button>'+
+    '</form></div>';
+    out += '<div class="card" style="margin-top:16px;"><h3>All notices ('+S.notices.length+')</h3>'+renderNoticeList(sorted)+'</div>';
+    return out;
+  }
+
+  async function renderParent(){
+    if(!S.parentSelectedId){
+      var q = S.parentQuery.trim().toLowerCase();
+      var matches = q ? S.students.filter(function(s){
+        return s.name.toLowerCase().indexOf(q)>-1 || (s.rollNo||'').toLowerCase().indexOf(q)>-1;
+      }) : S.students;
+      var out = topbar('Parent dashboard', 'Find your child to see attendance, homework, marks, fees and notices.');
+      out += '<div class="card"><label>Search by child\u2019s name or roll number</label>'+
+        '<input id="parentSearch" value="'+esc(S.parentQuery)+'" placeholder="e.g. Ananya or 12" style="width:100%;margin-bottom:12px;">'+
+        '<div class="searchlist">'+(matches.length? matches.map(function(s){
+          return '<div class="searchitem" data-action="selectChild" data-id="'+s.id+'"><b>'+esc(s.name)+'</b><div class="sub">'+(s.cls==='LKG'||s.cls==='UKG'?s.cls:'Class '+s.cls)+'-'+esc(s.section)+' &middot; Roll '+esc(s.rollNo)+'</div></div>';
+        }).join('') : '<div class="searchitem" style="cursor:default;color:var(--ink-soft);">No matching students.</div>')+'</div></div>';
+      return out;
+    }
+
+    var child = S.students.filter(function(s){return s.id===S.parentSelectedId;})[0];
+    if(!child){ S.parentSelectedId=''; return await renderParent(); }
+    var att = S.parentAtt;
+    var todayRec = (att[todayISO()] || {})[child.id];
+    var summary = attendancePct(att, child.id);
+    var hwToday = S.parentHw;
+    var marks = S.parentMarks.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).slice(0,8);
+    var f = S.parentFees;
+    var due = (f.total||0)-(f.paid||0);
+    var relevantNotices = S.notices.filter(function(n){ return n.audience==='All' || n.audience===child.cls; })
+      .sort(function(a,b){return (b.date||'').localeCompare(a.date||'');}).slice(0,8);
+
+    var out = '<div class="childbar"><div><div class="name">'+esc(child.name)+'</div><div class="sub">'+(child.cls==='LKG'||child.cls==='UKG'?child.cls:'Class '+child.cls)+'-'+esc(child.section)+' &middot; Roll '+esc(child.rollNo)+(child.dob?(' &middot; DOB '+fmtDate(child.dob)):'')+'</div></div>'+
+      '<button class="btn ghost" data-action="clearChild">&larr; Change child</button></div>';
+
+    out += '<div class="grid cols-3">';
+    out += '<div class="card"><h3>Today\u2019s attendance</h3>'+
+      (todayRec? '<span class="badge '+(todayRec==='P'?'present':'absent')+'">'+(todayRec==='P'?'PRESENT':'ABSENT')+'</span>' : '<span class="badge neutral">NOT MARKED YET</span>')+
+      '<div class="statlabel" style="margin-top:10px;">'+(summary.total? summary.pct+'% present this term ('+summary.present+'/'+summary.total+' days)' : 'No attendance recorded yet')+'</div>'+
+    '</div>';
+    out += '<div class="card"><h3>Fee status</h3>'+
+      '<span class="badge '+(f.total? (due<=0?'paid':(f.paid>0?'partial':'due')) : 'neutral')+'">'+(f.total? (due<=0?'PAID':(f.paid>0?'PARTIAL':'DUE')) : 'NOT SET')+'</span>'+
+      (f.total? ('<div class="statlabel" style="margin-top:10px;">\u20b9'+f.paid+' paid of \u20b9'+f.total+' &middot; \u20b9'+due+' due</div><div class="progress"><div style="width:'+Math.min(100, Math.round(f.paid/f.total*100))+'%;"></div></div>') : '<div class="statlabel" style="margin-top:10px;">Fee details not added yet.</div>')+
+    '</div>';
+    out += '<div class="card"><h3>Notices for '+esc(child.name.split(' ')[0])+'\u2019s class</h3>'+
+      (relevantNotices.length? '<div class="statnum" style="font-size:20px;">'+relevantNotices.length+'</div><div class="statlabel">unread-style updates below</div>' : '<div class="empty">No notices yet.</div>')+
+    '</div>';
+    out += '</div>';
+
+    out += '<div class="grid cols-2" style="margin-top:16px;">';
+    out += '<div class="card"><h3>Today\u2019s homework / classwork</h3>'+(hwToday? '<div style="white-space:pre-wrap;font-size:13.5px;">'+esc(hwToday)+'</div>' : '<div class="empty">Nothing posted for today yet.</div>')+'</div>';
+    out += '<div class="card"><h3>Recent marks</h3>'+(marks.length? '<table><tr><th>Exam</th><th>Subject</th><th>Marks</th><th>Grade</th></tr>'+marks.map(function(m){
+      var pct = m.max? Math.round(m.marks/m.max*100):0; var g=gradeFor(pct);
+      return '<tr><td>'+esc(m.exam)+'</td><td>'+esc(m.subject)+'</td><td>'+m.marks+'/'+m.max+'</td><td><span class="badge '+g.cls+'">'+g.l+'</span></td></tr>';
+    }).join('')+'</table>' : '<div class="empty">No exam results yet.</div>')+'</div>';
+    out += '</div>';
+
+    out += '<div class="card" style="margin-top:16px;"><h3>Notices</h3>'+renderNoticeList(relevantNotices)+'</div>';
+    return out;
+  }
+
+  // ---------- EVENTS ----------
+  root.addEventListener('click', async function(e){
+    var t = e.target.closest('[data-action]');
+    if(!t) return;
+    var action = t.getAttribute('data-action');
+    S.flash = '';
+
+    if(action==='chooseRole'){
+      var r = t.getAttribute('data-role');
+      S.role = r;
+      if(r==='parent'){ await loadStudents(); await loadNotices(); }
+      if(r==='staff'){ await loadStudents(); await loadNotices(); }
+      return render();
+    }
+    if(action==='staffLogout'){ S.staffAuthed=false; S.role=null; return render(); }
+    if(action==='setStaffTab'){
+      S.staffTab = t.getAttribute('data-tab');
+      if(S.staffTab==='attendance') S.attDraft = {};
+      if(S.staffTab==='homework') S.hwDraft = null;
+      return render();
+    }
+    if(action==='deleteStudent'){
+      var id = t.getAttribute('data-id');
+      if(confirm('Remove this student from the directory?')){
+        S.students = S.students.filter(function(s){return s.id!==id;});
+        await saveStudents();
+      }
+      return render();
+    }
+    if(action==='markAtt'){
+      S.attDraft[t.getAttribute('data-id')] = t.getAttribute('data-val');
+      return render();
+    }
+    if(action==='saveAttendance'){
+      await saveAttendanceDay(S.attCls, S.attSec, S.attDate, S.attDraft);
+      S.flash = 'Saved \u2713';
+      return render();
+    }
+    if(action==='saveHomework'){
+      var txt = document.getElementById('hwText') ? document.getElementById('hwText').value : S.hwDraft;
+      S.hwDraft = txt;
+      await saveHomeworkDay(S.hwCls, S.hwSec, S.hwDate, txt);
+      S.flash = 'Saved \u2713';
+      return render();
+    }
+    if(action==='deleteMark'){
+      var mid = t.getAttribute('data-id');
+      S.marksCache = S.marksCache.filter(function(m){return m.id!==mid;});
+      await saveMarks(S.marksStudentId, S.marksCache);
+      return render();
+    }
+    if(action==='deleteNotice'){
+      var nid = t.getAttribute('data-id');
+      S.notices = S.notices.filter(function(n){return n.id!==nid;});
+      await saveNotices();
+      return render();
+    }
+    if(action==='selectChild'){
+      S.parentSelectedId = t.getAttribute('data-id');
+      var c = S.students.filter(function(s){return s.id===S.parentSelectedId;})[0];
+      if(c){
+        S.parentAtt = await getAttendance(c.cls, c.section);
+        var allHw = await getHomeworkAll(c.cls, c.section);
+        S.parentHw = allHw[todayISO()] || '';
+        S.parentMarks = await getMarks(c.id);
+        S.parentFees = await getFees(c.id);
+      }
+      return render();
+    }
+    if(action==='clearChild'){ S.parentSelectedId=''; return render(); }
+  });
+
+  root.addEventListener('change', async function(e){
+    var el = e.target;
+    if(el.matches('[data-bind]')){
+      var bind = el.getAttribute('data-bind');
+      S[bind] = el.value;
+      if(['attCls','attSec','attDate'].indexOf(bind)>-1) S.attDraft = {};
+      if(['hwCls','hwSec','hwDate'].indexOf(bind)>-1) S.hwDraft = null;
+      if(bind==='marksStudentId'){ S.marksCache = el.value ? await getMarks(el.value) : []; }
+      if(bind==='feesStudentId'){ S.feesCache = el.value ? await getFees(el.value) : {total:0,paid:0}; }
+      return render();
+    }
+  });
+
+  root.addEventListener('input', function(e){
+    if(e.target.id==='parentSearch'){
+      S.parentQuery = e.target.value;
+      render();
+    }
+  });
+
+  root.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var form = e.target.closest('[data-form]');
+    if(!form) return;
+    var type = form.getAttribute('data-form');
+    var fd = new FormData(form);
+
+    if(type==='staffAuth'){
+      if(fd.get('pin')==='1234'){ S.staffAuthed = true; S.flash=''; }
+      else { S.flash = 'Incorrect PIN. Try 1234 for this demo.'; }
+      return render();
+    }
+    if(type==='addStudent'){
+      S.students.push({
+        id: uid('stu'), name: fd.get('name').trim(), cls: fd.get('cls'), section: (fd.get('section')||'A').trim() || 'A',
+        rollNo: fd.get('rollNo').trim(), dob: fd.get('dob'), parentName: fd.get('parentName').trim(), parentPhone: fd.get('parentPhone').trim()
+      });
+      await saveStudents();
+      return render();
+    }
+    if(type==='addMark'){
+      var rec = {id: uid('mk'), exam: fd.get('exam'), subject: fd.get('subject'), marks: Number(fd.get('marks')), max: Number(fd.get('max')), date: fd.get('date')||todayISO()};
+      S.marksCache.push(rec);
+      await saveMarks(S.marksStudentId, S.marksCache);
+      return render();
+    }
+    if(type==='saveFees'){
+      S.feesCache = {total: Number(fd.get('total'))||0, paid: Number(fd.get('paid'))||0};
+      await saveFees(S.feesStudentId, S.feesCache);
+      S.flash = 'Saved \u2713';
+      return render();
+    }
+    if(type==='addNotice'){
+      S.notices.unshift({id: uid('nt'), title: fd.get('title'), message: fd.get('message'), audience: fd.get('audience')||'All', date: todayISO()});
+      await saveNotices();
+      return render();
+    }
+  });
+
+  render();
+})();
+</script>
